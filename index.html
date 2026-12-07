@@ -36,7 +36,7 @@ body.tour .bar,body.tour #map,body.tour .help,body.tour .pad{display:none!import
 <canvas id="c"></canvas>
 <div class="bar" id="bar"><b>Verbouwing · variant C3 / K3</b></div>
 <canvas id="map" width="480" height="504"></canvas>
-<div class="help"><p><b>Rondwandelen:</b> sleep om rond te kijken · W A S D of pijltjes om te wandelen · Shift = sneller.</p><p>Uitbouw volledig glas, 2,80 m hoog, luifel 1,50 m. Kies een zonnestand om de schaduw van de luifel te zien.</p><p><b>Meta Quest:</b> open deze link in de Quest-browser en tik op <b>ENTER VR</b>. Linkerstick = wandelen · rechterstick = draaien · X/A = volgende ruimte.</p><p style="opacity:.7">Concept-render · materialen en meubels indicatief.</p></div>
+<div class="help"><p><b>Rondwandelen:</b> sleep om rond te kijken · W A S D of pijltjes om te wandelen · Shift = sneller.</p><p>Uitbouw volledig glas, 2,80 m hoog, luifel 1,50 m. Kies een zonnestand om de schaduw van de luifel te zien.</p><p><b>Meta Quest:</b> open deze link in de Quest-browser en tik op <b>ENTER VR</b>. Wijs naar de vloer en druk op de trekker (of knijp met je vingers) om je te verplaatsen · linkerstick = wandelen · rechterstick = draaien · X/A = volgende ruimte.</p><p style="opacity:.7">Concept-render · materialen en meubels indicatief.</p></div>
 <div class="pad"><span></span><button data-k="f" aria-label="Vooruit">▲</button><span></span><button data-k="l" aria-label="Links draaien">⟲</button><button data-k="b" aria-label="Achteruit">▼</button><button data-k="r" aria-label="Rechts draaien">⟳</button></div>
 <div id="load">3D-model laden…</div>
 <script type="module">
@@ -315,13 +315,21 @@ addEventListener('resize',resize);// ---------- statische geometrie samenvoegen 
 // ---------- VR (Meta Quest)
 scene.add(rig);
 const cmf=new XRControllerModelFactory();const ctrls=[0,1].map(i=>{const g=R.xr.getControllerGrip(i);g.add(cmf.createControllerModel(g));rig.add(g);return g});
-const hv=new THREE.Vector3(),fw=new THREE.Vector3();let turnLock=false,roomIdx=0;const JL={};
+const hv=new THREE.Vector3(),fw=new THREE.Vector3(),dbg={};
+const ring=new THREE.Mesh(new THREE.RingGeometry(.18,.24,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#d9c49a'}));ring.visible=false;scene.add(ring);
+const rays=[0,1].map(i=>{const c=R.xr.getController(i);rig.add(c);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:'#d9c49a'}));l.scale.z=6;c.add(l);
+ c.addEventListener('selectend',()=>{const p=rayFloor(c);if(p&&canWalk(p.x,p.z))rigTo(p.x,p.z)});return c});
+const _o=new THREE.Vector3(),_d=new THREE.Vector3(),_q=new THREE.Quaternion();
+function rayFloor(c){c.getWorldPosition(_o);c.getWorldQuaternion(_q);_d.set(0,0,-1).applyQuaternion(_q);if(_d.y>-0.05)return null;const t=-_o.y/_d.y;if(t>15)return null;return _o.clone().addScaledVector(_d,t)}
+const dCan=document.createElement('canvas');dCan.width=256;dCan.height=64;const dTex=new THREE.CanvasTexture(dCan);const dPan=new THREE.Mesh(new THREE.PlaneGeometry(.16,.04),new THREE.MeshBasicMaterial({map:dTex,transparent:true}));dPan.position.set(0,.06,-.05);dPan.rotation.x=-0.6;
+ctrls[0].add(dPan);
+let dF=0;function drawDbg(){if((dF++)%15)return;const g=dCan.getContext('2d');g.fillStyle='rgba(20,20,22,.8)';g.fillRect(0,0,256,64);g.fillStyle='#f2efe9';g.font='20px sans-serif';g.fillText('L '+(dbg.left||'-')+'  R '+(dbg.right||'-'),10,26);g.fillText('trigger = teleport',10,54);dTex.needsUpdate=true}let turnLock=false,roomIdx=0;const JL={};
 R.xr.addEventListener('sessionstart',()=>{rig.position.set(P.x,0,P.z);rig.rotation.set(0,P.yaw,0);cam.position.set(0,0,0);cam.rotation.set(0,0,0);R.shadowMap.needsUpdate=true});
 R.xr.addEventListener('sessionend',()=>{rig.position.set(0,0,0);rig.rotation.set(0,0,0)});
 function headPos(){R.xr.getCamera().getWorldPosition(hv);return hv}
 function rigTo(x,z,yaw){const h=headPos();rig.position.x+=x-h.x;rig.position.z+=z-h.z;if(yaw!==undefined){const xc=R.xr.getCamera();xc.getWorldDirection(fw);const cur=Math.atan2(-fw.x,-fw.z);rotRig(yaw-cur)}}
 function rotRig(a){const h=headPos().clone();rig.position.sub(h).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(h);rig.rotation.y+=a}
-function xrMove(dt){const ses=R.xr.getSession();if(!ses)return;for(const src of ses.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax[2]||0,sy=ax[3]||0;
+function xrMove(dt){const ses=R.xr.getSession();if(!ses)return;for(const src of ses.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes;let sx=ax[2]||0,sy=ax[3]||0;if(Math.abs(sx)+Math.abs(sy)<0.05&&ax.length>=2){sx=ax[0]||0;sy=ax[1]||0}dbg[src.handedness]=sx.toFixed(2)+','+sy.toFixed(2);
   if(src.handedness==='left'){if(Math.abs(sx)>.15||Math.abs(sy)>.15){R.xr.getCamera().getWorldDirection(fw);fw.y=0;fw.normalize();const rx=-fw.z,rz=fw.x;const sp=1.4*dt;const dx=(fw.x*-sy+rx*sx)*sp,dz=(fw.z*-sy+rz*sx)*sp;const h=headPos();if(free(h.x+dx,h.z))rig.position.x+=dx;if(free(h.x,h.z+dz))rig.position.z+=dz}}
   else{if(Math.abs(sx)>.6){if(!turnLock){rotRig(sx>0?-Math.PI/6:Math.PI/6);turnLock=true}}else turnLock=false}
   const b=gp.buttons[4]&&gp.buttons[4].pressed,hk=src.handedness;if(b&&!JL[hk]){roomIdx=(roomIdx+1)%ROOMS.length;const r=ROOMS[roomIdx];rigTo(r[1]/100,r[2]/100,r[3]);}JL[hk]=b}}
@@ -337,7 +345,7 @@ scene.traverse(o=>{if(o.isMesh&&o.material&&o!==sky){const m=o.material;m.envMap
 resize();setSun(0);setHob(0);setVar(0);setInk(0);applyV();
 let last=performance.now(),frame=0;
 function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
- if(R.xr.isPresenting){xrMove(dt);R.render(scene,cam);return}
+ if(R.xr.isPresenting){const d2=Math.max(0,Math.min(.05,dt));xrMove(d2);let hit=null;for(const c of rays){const p=rayFloor(c);if(p){hit=p;break}}ring.visible=!!hit;if(hit)ring.position.set(hit.x,.01,hit.z);drawDbg();R.render(scene,cam);return}
  const sp=(keys.shift?3.2:1.6)*dt;let f=0,s=0;
  if(keys.w||keys.arrowup||keys.z||pad.f)f+=1;if(keys.s||keys.arrowdown||pad.b)f-=1;if(keys.a||keys.q)s-=1;if(keys.d)s+=1;
  if(keys.arrowleft||pad.l)P.yaw+=1.6*dt;if(keys.arrowright||pad.r)P.yaw-=1.6*dt;
