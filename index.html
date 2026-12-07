@@ -84,7 +84,7 @@ const M={
  glass:new THREE.MeshPhysicalMaterial({color:'#e4eef1',roughness:.02,metalness:.1,transparent:true,opacity:.12,envMapIntensity:1.4,depthWrite:false,side:THREE.DoubleSide}),
  frame:new THREE.MeshStandardMaterial({color:'#2a2c2f',roughness:.45,metalness:.6}),
  roof:new THREE.MeshStandardMaterial({color:'#3b3d40',roughness:.8}),
- front:new THREE.MeshStandardMaterial({color:'#38433d',roughness:.42}),
+ front:new THREE.MeshStandardMaterial({color:'#7c8370',roughness:.5}),
  top:new THREE.MeshPhysicalMaterial({color:'#eceae5',roughness:.18,clearcoat:.5}),
  oak:new THREE.MeshStandardMaterial({map:oakT,roughness:.6}),
  black:new THREE.MeshStandardMaterial({color:'#1f2022',roughness:.5,metalness:.3}),
@@ -168,10 +168,17 @@ C(370,60,2,0,150,M.black,8);C(370,60,22,150,26,M.linen,24,14);
 // kitchen K3 – variant a (badkamermuur blijft) / b (opgeschoven)
 const chair=(x,y,side)=>{B(x,y,40,44,44,5,M.oak);const bx=side<0?x:x+36;B(bx,y,4,44,49,38,M.black);for(const q of [[x+2,y+2],[x+34,y+2],[x+2,y+38],[x+34,y+38]])B(q[0],q[1],4,4,0,44,M.black)};
 function kitchen(rx,ix,tx,cl,cr,pend){
+ // rechterwand (badkamermuur): onderkasten met spoelbak + hangkasten
  B(rx,30,60,335,8,80,M.front);B(rx-2,28,64,339,88,4,M.top);B(rx+12,130,40,70,91.5,1,M.black);C(rx+50,165,1.5,92,32,M.black,8);
- B(455,305,120,60,0,235,M.front);B(575,305,rx-575,60,8,80,M.front);B(573,303,rx-573,64,88,4,M.top);
- B(600,355,170,10,150,4,M.oak);B(600,355,170,10,190,4,M.oak);
+ B(rx+25,30,35,300,145,72,M.front);
+ // achterwand (gangmuur): koelkast hoog, 2 lades, ovenkolom hoog, 2x 3 lades, hoek
+ B(455,305,60,60,0,217,M.front);B(515,305,80,60,8,80,M.front);B(513,303,84,64,88,4,M.top);
+ B(595,305,60,60,0,217,M.front);B(600,303,50,2,92,55,M.black);B(600,303,50,2,152,38,M.black);
+ B(655,305,rx-655,60,8,80,M.front);B(653,303,rx-653,64,88,4,M.top);
+ B(515,330,80,35,145,72,M.front);B(655,330,rx-655,35,145,72,M.front);
+ // eiland met kookplaat + tafel eraan vast
  B(ix+5,-10,90,ix===567?200:210,8,82,M.front);B(ix-5,-18,110,ix===567?216:226,90,4,M.top);B(ix+20,40,60,55,94,0.8,M.black);
+ B(ix+15,35,70,60,248,12,M.white);
  B(tx,-210,100,195,72,4,M.oak);for(const p of [[tx+3,-207],[tx+91,-207]])B(p[0],p[1],6,6,0,72,M.black);
  for(const y of [-195,-125,-55]){chair(cl,y,-1);chair(cr,y,1)}
  for(const y of [-175,-110,-45]){C(pend,y,0.6,175,105,M.black,6);C(pend,y,16,160,18,M.black,24,4);Sph(pend,y,160,5,M.bulb)}}
