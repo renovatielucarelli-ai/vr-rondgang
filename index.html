@@ -171,11 +171,11 @@ function kitchen(rx,ix,tx,cl,cr,pend){
  // rechterwand (badkamermuur): onderkasten met spoelbak + hangkasten
  B(rx,30,60,335,8,80,M.front);B(rx-2,28,64,339,88,4,M.top);B(rx+12,130,40,70,91.5,1,M.black);C(rx+50,165,1.5,92,32,M.black,8);
  B(rx+25,30,35,300,145,72,M.front);
- // achterwand (gangmuur): koelkast hoog, 2 lades, ovenkolom hoog, 2x 3 lades, hoek
- B(455,305,60,60,0,217,M.front);B(515,305,80,60,8,80,M.front);B(513,303,84,64,88,4,M.top);
- B(595,305,60,60,0,217,M.front);B(600,303,50,2,92,55,M.black);B(600,303,50,2,152,38,M.black);
- B(655,305,rx-655,60,8,80,M.front);B(653,303,rx-653,64,88,4,M.top);
- B(515,330,80,35,145,72,M.front);B(655,330,rx-655,35,145,72,M.front);
+ // gangmuur, vanaf de hoek: 3 lades, 3 lades, koelkast, 2 lades 800, ovenkolom
+ B(rx-120,305,120,60,8,80,M.front);B(rx-120,303,120,64,88,4,M.top);B(rx-120,330,120,35,145,72,M.front);
+ B(rx-180,305,60,60,0,217,M.front);
+ B(rx-260,305,80,60,8,80,M.front);B(rx-262,303,84,64,88,4,M.top);B(rx-260,330,80,35,145,72,M.front);
+ B(rx-320,305,60,60,0,217,M.front);B(rx-315,303,50,2,92,55,M.black);B(rx-315,303,50,2,152,38,M.black);
  // eiland met kookplaat + tafel eraan vast
  B(ix+5,-10,90,ix===567?200:210,8,82,M.front);B(ix-5,-18,110,ix===567?216:226,90,4,M.top);B(ix+20,40,60,55,94,0.8,M.black);
  B(ix+15,35,70,60,248,12,M.white);
